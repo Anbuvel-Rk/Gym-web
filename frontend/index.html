@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IRONFORGE GYM — Forge Your Strength. Premium gym memberships, personal training, and elite fitness equipment.">
+  <title>IRONFORGE GYM — Forge Your Strength</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF562C',
+            secondary: '#FFB300',
+            surface: '#131313',
+            'surface-mid': '#1C1C1C',
+            'surface-high': '#252525',
+            'border-muted': '#2E2E2E',
+            'text-primary': '#F5F5F5',
+            'text-muted': '#888888',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/ironforge.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    #hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 1;
+    }
+    .nav-glass {
+      background: rgba(19, 19, 19, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="bg-surface text-text-primary">
+
+  <!-- ── Navigation ── -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-40 border-b border-border-muted">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <a href="/" class="flex items-center gap-2">
+        <span class="text-primary text-3xl">🔥</span>
+        <span style="font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:0.08em; color:#F5F5F5;">IRONFORGE</span>
+      </a>
+      <div class="hidden md:flex items-center gap-6" style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">
+        <a href="#plans" class="text-text-muted hover:text-primary transition uppercase tracking-wider text-sm">Plans</a>
+        <a href="#features" class="text-text-muted hover:text-primary transition uppercase tracking-wider text-sm">Features</a>
+        <a href="#contact" class="text-text-muted hover:text-primary transition uppercase tracking-wider text-sm">Contact</a>
+        <a href="/auth/login.html" class="btn-outline text-sm px-4 py-2">Member Login</a>
+        <a href="/auth/signup.html" class="btn-primary text-sm px-4 py-2">Join Now</a>
+      </div>
+      <!-- Mobile menu button -->
+      <button id="mobile-menu-btn" class="md:hidden text-text-primary text-2xl" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">☰</button>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-surface-mid border-t border-border-muted px-4 py-4" style="font-family:'Barlow Condensed',sans-serif;">
+      <a href="#plans" class="block py-2 text-text-muted hover:text-primary uppercase tracking-wider">Plans</a>
+      <a href="#features" class="block py-2 text-text-muted hover:text-primary uppercase tracking-wider">Features</a>
+      <a href="#contact" class="block py-2 text-text-muted hover:text-primary uppercase tracking-wider">Contact</a>
+      <div class="flex gap-3 mt-3">
+        <a href="/auth/login.html" class="btn-outline text-sm px-4 py-2 flex-1 text-center">Login</a>
+        <a href="/auth/signup.html" class="btn-primary text-sm px-4 py-2 flex-1 text-center">Join Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero Section ── -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-overlay text-center px-4 max-w-4xl">
+      <h1 style="font-family:'Bebas Neue',cursive; font-size:clamp(4rem,12vw,10rem); line-height:0.9; letter-spacing:0.08em; color:#F5F5F5;" class="animate-slide-up">
+        IRON<span class="text-primary">FORGE</span>
+      </h1>
+      <p style="font-family:'Barlow Condensed',sans-serif; font-weight:400; font-size:clamp(1rem,3vw,1.5rem); letter-spacing:0.15em; color:#888;" class="mt-4 uppercase animate-slide-up stagger-1">
+        Forge Your Strength — Unleash Your Power
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center mt-10 animate-slide-up stagger-2">
+        <a href="/auth/signup.html" class="btn-primary text-lg px-10 py-4">🔥 JOIN NOW</a>
+        <a href="#plans" class="btn-outline text-lg px-10 py-4">VIEW PLANS ↓</a>
+      </div>
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-8 mt-16 max-w-lg mx-auto animate-slide-up stagger-3">
+        <div>
+          <div style="font-family:'Bebas Neue',cursive; font-size:2.5rem; color:#FFB300;">500+</div>
+          <div style="font-family:'Barlow Condensed',sans-serif; color:#888; text-transform:uppercase; letter-spacing:0.1em; font-size:0.8rem;">Members</div>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue',cursive; font-size:2.5rem; color:#FFB300;">15+</div>
+          <div style="font-family:'Barlow Condensed',sans-serif; color:#888; text-transform:uppercase; letter-spacing:0.1em; font-size:0.8rem;">Trainers</div>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue',cursive; font-size:2.5rem; color:#FFB300;">24/7</div>
+          <div style="font-family:'Barlow Condensed',sans-serif; color:#888; text-transform:uppercase; letter-spacing:0.1em; font-size:0.8rem;">Access</div>
+        </div>
+      </div>
+    </div>
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-20 left-1/2 -translate-x-1/2 z-10">
+      <div class="w-6 h-10 border-2 border-text-muted flex justify-center pt-2" style="border-radius:12px!important;">
+        <div class="w-1 h-2 bg-primary animate-bounce" style="border-radius:2px!important;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features Section ── -->
+  <section id="features" class="py-20 bg-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 style="font-family:'Bebas Neue',cursive; font-size:3rem; letter-spacing:0.05em;" class="text-center mb-4">
+        WHY <span class="text-primary">IRONFORGE</span>?
+      </h2>
+      <p class="text-center text-text-muted mb-12 max-w-2xl mx-auto" style="font-family:'Barlow Condensed',sans-serif; font-size:1.1rem;">
+        More than a gym — a forge where champions are made
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="card hover:border-primary transition-all duration-300 group">
+          <div class="text-4xl mb-4">🏋️</div>
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.05em;" class="mb-2 group-hover:text-primary transition">ELITE EQUIPMENT</h3>
+          <p class="text-text-muted text-sm">World-class machines and free weights from Rogue and Hammer Strength.</p>
+        </div>
+        <div class="card hover:border-primary transition-all duration-300 group">
+          <div class="text-4xl mb-4">👤</div>
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.05em;" class="mb-2 group-hover:text-primary transition">PERSONAL TRAINING</h3>
+          <p class="text-text-muted text-sm">Certified trainers crafting personalized programs for your goals.</p>
+        </div>
+        <div class="card hover:border-primary transition-all duration-300 group">
+          <div class="text-4xl mb-4">📱</div>
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.05em;" class="mb-2 group-hover:text-primary transition">QR CHECK-IN</h3>
+          <p class="text-text-muted text-sm">Seamless entry with daily QR codes. No cards, no hassle.</p>
+        </div>
+        <div class="card hover:border-primary transition-all duration-300 group">
+          <div class="text-4xl mb-4">🔥</div>
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.05em;" class="mb-2 group-hover:text-primary transition">SAUNA & RECOVERY</h3>
+          <p class="text-text-muted text-sm">Premium recovery zone with sauna, cold plunge, and stretching area.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Plans Section ── -->
+  <section id="plans" class="py-20 bg-surface-mid">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 style="font-family:'Bebas Neue',cursive; font-size:3rem; letter-spacing:0.05em;" class="text-center mb-4">
+        MEMBERSHIP <span class="text-primary">PLANS</span>
+      </h2>
+      <p class="text-center text-text-muted mb-12" style="font-family:'Barlow Condensed',sans-serif; font-size:1.1rem;">
+        Choose your path to greatness
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Basic -->
+        <div class="plan-card flex flex-col">
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:0.05em; color:#888;">BASIC</h3>
+          <div class="plan-price mt-2">₹999<span>/mo</span></div>
+          <ul class="mt-6 space-y-3 flex-1">
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Gym access
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Locker
+            </li>
+          </ul>
+          <a href="/auth/signup.html?plan=basic" class="btn-outline w-full mt-6 text-center">SELECT PLAN</a>
+        </div>
+
+        <!-- Pro (Recommended) -->
+        <div class="plan-card recommended flex flex-col">
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:0.05em; color:#FF562C;">PRO</h3>
+          <div class="plan-price mt-2">₹1,799<span>/mo</span></div>
+          <ul class="mt-6 space-y-3 flex-1">
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Gym access
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Locker
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> 1 PT session/wk
+            </li>
+          </ul>
+          <a href="/auth/signup.html?plan=pro" class="btn-primary w-full mt-6 text-center">SELECT PLAN</a>
+        </div>
+
+        <!-- Elite -->
+        <div class="plan-card flex flex-col">
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:0.05em; color:#FFB300;">ELITE</h3>
+          <div class="plan-price mt-2">₹2,999<span>/mo</span></div>
+          <ul class="mt-6 space-y-3 flex-1">
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Unlimited PT
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Sauna
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-primary">✓</span> Priority locker
+            </li>
+          </ul>
+          <a href="/auth/signup.html?plan=elite" class="btn-outline w-full mt-6 text-center">SELECT PLAN</a>
+        </div>
+
+        <!-- Annual -->
+        <div class="plan-card flex flex-col" style="border-color:#FFB300;">
+          <h3 style="font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:0.05em; color:#FFB300;">ANNUAL</h3>
+          <div class="plan-price mt-2">₹9,999<span>/yr</span></div>
+          <div class="mt-1">
+            <span class="badge-active">BEST VALUE</span>
+          </div>
+          <ul class="mt-6 space-y-3 flex-1">
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-secondary">✓</span> All Elite features
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-secondary">✓</span> 12 months
+            </li>
+            <li class="flex items-center gap-3 text-sm text-text-muted">
+              <span class="feature-icon text-secondary">✓</span> Free merchandise
+            </li>
+          </ul>
+          <a href="/auth/signup.html?plan=annual" class="btn-primary w-full mt-6 text-center" style="background:#FFB300;color:#000;">SELECT PLAN</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact / CTA Section ── -->
+  <section id="contact" class="py-20 bg-surface">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <h2 style="font-family:'Bebas Neue',cursive; font-size:3rem; letter-spacing:0.05em;">
+        READY TO <span class="text-primary">FORGE</span> YOUR FUTURE?
+      </h2>
+      <p class="text-text-muted mt-4 mb-8" style="font-family:'Barlow Condensed',sans-serif; font-size:1.1rem;">
+        Join the IRONFORGE community today and start your transformation
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/auth/signup.html" class="btn-primary text-lg px-10 py-4">🔥 START YOUR JOURNEY</a>
+        <a href="https://wa.me/918122138834" target="_blank" class="btn-outline text-lg px-10 py-4">💬 WHATSAPP US</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-16">
+        <div class="card text-center">
+          <div class="text-2xl mb-2">📍</div>
+          <h4 style="font-family:'Bebas Neue',cursive; font-size:1.2rem;">LOCATION</h4>
+          <p class="text-text-muted text-sm mt-1">IronForge Main, Chennai</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-2xl mb-2">⏰</div>
+          <h4 style="font-family:'Bebas Neue',cursive; font-size:1.2rem;">HOURS</h4>
+          <p class="text-text-muted text-sm mt-1">5:00 AM — 11:00 PM<br>All 7 days</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-2xl mb-2">📞</div>
+          <h4 style="font-family:'Bebas Neue',cursive; font-size:1.2rem;">CALL US</h4>
+          <p class="text-sm mt-1"><a href="tel:+918122138834" class="text-secondary hover:text-primary transition">+91 81221 38834</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="bg-surface-mid border-t border-border-muted py-8 pb-16">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-primary text-xl">🔥</span>
+        <span style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.08em;">IRONFORGE GYM</span>
+      </div>
+      <p class="text-text-muted text-sm" style="font-family:'Barlow Condensed',sans-serif;">
+        © 2026 IronForge Gym. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Emergency Strip ── -->
+  <div class="emergency-strip">
+    <span class="animate-pulse text-primary font-semibold uppercase tracking-widest">⚠ Emergency</span>
+    <a href="tel:+918122138834" class="text-secondary hover:text-white transition">📞 +91 81221 38834</a>
+    <a href="https://wa.me/918122138834" target="_blank" class="text-green-400 hover:text-white transition">WhatsApp</a>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/three-hero.js"></script>
+</body>
+</html>

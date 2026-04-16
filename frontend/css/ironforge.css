@@ -1,0 +1,592 @@
+/* ═══════════════════════════════════════════
+   IRONFORGE GYM — Global Styles
+   ═══════════════════════════════════════════ */
+
+/* Reset & Base */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #131313;
+  color: #F5F5F5;
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Bebas Neue', cursive;
+  letter-spacing: 0.05em;
+  color: #F5F5F5;
+}
+
+label, nav, button, .nav-link, .tab-btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+}
+
+/* Sharp corners override */
+input, select, textarea, button, .card, .badge, .btn-primary, .btn-outline, .input-field, .modal-content {
+  border-radius: 0 !important;
+}
+
+/* ── Component Classes ── */
+
+.btn-primary {
+  background-color: #FF562C;
+  color: white;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-primary:hover {
+  background-color: #e04a24;
+  transform: translateY(-1px);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid #FF562C;
+  color: #FF562C;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-outline:hover {
+  background-color: #FF562C;
+  color: white;
+}
+
+.btn-sm {
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+}
+
+.input-field {
+  background-color: #252525;
+  color: white;
+  border: 1px solid #2E2E2E;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input-field:focus {
+  outline: none;
+  border-color: #FF562C;
+  box-shadow: 0 0 0 2px rgba(255, 86, 44, 0.2);
+}
+.input-field::placeholder {
+  color: #666;
+}
+
+.card {
+  background-color: #1C1C1C;
+  padding: 1.5rem;
+  border: 1px solid #2E2E2E;
+}
+
+.badge-active {
+  background-color: #FFB300;
+  color: black;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-expired {
+  background-color: #FF562C;
+  color: white;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-suspended {
+  background-color: #666;
+  color: white;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-pending {
+  background-color: #FF8C00;
+  color: white;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-success {
+  background-color: #22C55E;
+  color: white;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.badge-failed {
+  background-color: #EF4444;
+  color: white;
+  font-size: 0.7rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(255, 86, 44, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(255, 86, 44, 0.6); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease forwards;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+
+/* ── Tables ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  background-color: #1C1C1C;
+  color: #FFB300;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 2px solid #FF562C;
+}
+
+.data-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #2E2E2E;
+  color: #F5F5F5;
+}
+
+.data-table tr:nth-child(even) {
+  background-color: #1a1a1a;
+}
+
+.data-table tr:hover {
+  background-color: #252525;
+}
+
+/* ── Tabs ── */
+.tab-container {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #2E2E2E;
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.tab-btn:hover {
+  color: #F5F5F5;
+}
+
+.tab-btn.active {
+  color: #FF562C;
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #FF562C;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background-color: #1C1C1C;
+  border: 1px solid #FF562C;
+  padding: 2rem;
+  max-width: 480px;
+  width: 90%;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #FF562C;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 200;
+  padding: 0.75rem 1.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+  max-width: 400px;
+}
+
+.toast-success {
+  background-color: #FF562C;
+  color: white;
+}
+
+.toast-error {
+  background-color: #7F1D1D;
+  color: #FCA5A5;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ── Spinner ── */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid transparent;
+  border-top-color: white;
+  border-radius: 50% !important;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #131313;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2E2E2E;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF562C;
+}
+
+/* ── Emergency Strip ── */
+.emergency-strip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: #1a0a00;
+  border-top: 1px solid #FF562C;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.85rem;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+/* ── Plan Cards ── */
+.plan-card {
+  background-color: #1C1C1C;
+  border: 1px solid #2E2E2E;
+  padding: 2rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.plan-card:hover {
+  border-color: #FF562C;
+  transform: translateY(-4px);
+}
+
+.plan-card.recommended {
+  border-color: #FF562C;
+  box-shadow: 0 0 30px rgba(255, 86, 44, 0.15);
+}
+
+.plan-card.recommended::before {
+  content: 'RECOMMENDED';
+  position: absolute;
+  top: 12px;
+  right: -30px;
+  background-color: #FF562C;
+  color: white;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 0.65rem;
+  padding: 0.25rem 2rem;
+  transform: rotate(45deg);
+  letter-spacing: 0.1em;
+}
+
+.plan-price {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 3rem;
+  color: #FFB300;
+  line-height: 1;
+}
+
+.plan-price span {
+  font-size: 1rem;
+  color: #888;
+}
+
+/* ── Membership Card ── */
+.membership-card {
+  background: linear-gradient(135deg, #1C1C1C 0%, #252525 100%);
+  border: 1px solid #FF562C;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.membership-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255, 86, 44, 0.08) 0%, transparent 70%);
+}
+
+/* ── Attendance Grid ── */
+.attendance-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.attendance-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.attendance-day.present {
+  background-color: #FF562C;
+  color: white;
+}
+
+.attendance-day.absent {
+  background-color: #252525;
+  color: #666;
+}
+
+.attendance-day.today {
+  box-shadow: inset 0 0 0 2px #FFB300;
+}
+
+.attendance-day.header {
+  color: #888;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+/* ── QR Code Container ── */
+.qr-container {
+  background-color: #252525;
+  padding: 1.5rem;
+  display: inline-block;
+  border: 1px solid #2E2E2E;
+}
+
+.qr-container canvas {
+  display: block;
+}
+
+/* ── Page Layout ── */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  padding-bottom: 4rem; /* Space for emergency strip */
+}
+
+.section-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: #FF562C;
+  margin-bottom: 1rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+    padding-bottom: 4rem;
+  }
+
+  .emergency-strip {
+    font-size: 0.75rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .data-table {
+    font-size: 0.8rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.5rem;
+  }
+
+  .tab-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .plan-card {
+    padding: 1.5rem;
+  }
+
+  .plan-price {
+    font-size: 2.5rem;
+  }
+}

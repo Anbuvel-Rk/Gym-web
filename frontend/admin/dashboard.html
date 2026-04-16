@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IRONFORGE GYM Admin Dashboard — Manage members, payments, attendance, and QR scanning.">
+  <title>Admin Dashboard — IRONFORGE GYM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: { extend: { colors: {
+        primary: '#FF562C', secondary: '#FFB300', surface: '#131313',
+        'surface-mid': '#1C1C1C', 'surface-high': '#252525',
+        'border-muted': '#2E2E2E', 'text-primary': '#F5F5F5', 'text-muted': '#888888'
+      }}}
+    }
+  </script>
+  <link rel="stylesheet" href="/css/ironforge.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body class="bg-surface text-text-primary">
+
+  <!-- Header Bar -->
+  <header class="bg-surface-mid border-b border-border-muted sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2">
+          <span class="text-primary text-2xl">🔥</span>
+          <span style="font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:0.08em;">IRONFORGE</span>
+        </a>
+        <span class="badge-active ml-2">ADMIN</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-text-muted hidden sm:inline" style="font-family:'Barlow Condensed',sans-serif; font-weight:600;" id="admin-name">Admin</span>
+        <button onclick="logout()" class="btn-outline btn-sm">LOGOUT</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="fixed inset-0 bg-surface z-50 flex items-center justify-center">
+    <div class="text-center">
+      <div class="spinner" style="width:40px;height:40px;border-width:3px;margin:0 auto;"></div>
+      <p class="mt-4 text-text-muted" style="font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:0.1em;">Loading Admin Panel...</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="page-container">
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" id="stats-row">
+      <div class="card text-center">
+        <div class="text-text-muted text-xs uppercase tracking-widest mb-1" style="font-family:'Barlow Condensed',sans-serif;">Total Members</div>
+        <div style="font-family:'Bebas Neue',cursive; font-size:2rem; color:#FFB300;" id="stat-total">0</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-text-muted text-xs uppercase tracking-widest mb-1" style="font-family:'Barlow Condensed',sans-serif;">Active</div>
+        <div style="font-family:'Bebas Neue',cursive; font-size:2rem; color:#22C55E;" id="stat-active">0</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-text-muted text-xs uppercase tracking-widest mb-1" style="font-family:'Barlow Condensed',sans-serif;">Expired</div>
+        <div style="font-family:'Bebas Neue',cursive; font-size:2rem; color:#FF562C;" id="stat-expired">0</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-text-muted text-xs uppercase tracking-widest mb-1" style="font-family:'Barlow Condensed',sans-serif;">Revenue</div>
+        <div style="font-family:'Bebas Neue',cursive; font-size:2rem; color:#FFB300;" id="stat-revenue">₹0</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-container">
+      <button class="tab-btn active" onclick="switchTab('members')">MEMBERS</button>
+      <button class="tab-btn" onclick="switchTab('payments')">PAYMENTS</button>
+      <button class="tab-btn" onclick="switchTab('attendance')">ATTENDANCE</button>
+      <button class="tab-btn" onclick="switchTab('scanner')">QR SCANNER</button>
+    </div>
+
+    <!-- ═══ MEMBERS TAB ═══ -->
+    <div class="tab-content active" id="tab-members">
+      <!-- Filters -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input type="text" id="member-search" class="input-field sm:max-w-xs" placeholder="Search name, mobile, email..." oninput="debounceSearch()">
+        <select id="member-filter" class="input-field sm:max-w-[180px]" onchange="loadMembers()">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="expired">Expired</option>
+          <option value="suspended">Suspended</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <select id="member-plan-filter" class="input-field sm:max-w-[150px]" onchange="loadMembers()">
+          <option value="">All Plans</option>
+          <option value="basic">Basic</option>
+          <option value="pro">Pro</option>
+          <option value="elite">Elite</option>
+          <option value="annual">Annual</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="data-table" id="members-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Expiry</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+      <div id="members-empty" class="text-center py-8 hidden">
+        <h4 style="font-family:'Bebas Neue',cursive; font-size:1.5rem; color:#FF562C;">NO MEMBERS FOUND</h4>
+      </div>
+      <div class="flex items-center justify-between mt-4" id="members-pagination">
+        <span class="text-text-muted text-sm" style="font-family:'Barlow Condensed',sans-serif;" id="members-info"></span>
+        <div class="flex gap-2">
+          <button class="btn-outline btn-sm" id="members-prev" onclick="changeMemberPage(-1)">← PREV</button>
+          <button class="btn-outline btn-sm" id="members-next" onclick="changeMemberPage(1)">NEXT →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAYMENTS TAB ═══ -->
+    <div class="tab-content" id="tab-payments">
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <label class="text-text-muted text-sm whitespace-nowrap" style="font-family:'Barlow Condensed',sans-serif;">FROM:</label>
+          <input type="date" id="pay-from" class="input-field sm:max-w-[180px]" onchange="loadPayments()">
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-text-muted text-sm whitespace-nowrap" style="font-family:'Barlow Condensed',sans-serif;">TO:</label>
+          <input type="date" id="pay-to" class="input-field sm:max-w-[180px]" onchange="loadPayments()">
+        </div>
+        <select id="pay-plan-filter" class="input-field sm:max-w-[150px]" onchange="loadPayments()">
+          <option value="">All Plans</option>
+          <option value="basic">Basic</option>
+          <option value="pro">Pro</option>
+          <option value="elite">Elite</option>
+          <option value="annual">Annual</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="payments-tbody"></tbody>
+          <tfoot>
+            <tr class="border-t-2 border-primary">
+              <td colspan="2" class="text-right" style="font-family:'Barlow Condensed',sans-serif; font-weight:600; color:#FFB300;">TOTAL REVENUE:</td>
+              <td style="font-family:'Bebas Neue',cursive; font-size:1.3rem; color:#FFB300;" id="total-revenue">₹0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div id="payments-empty" class="text-center py-8 hidden">
+        <h4 style="font-family:'Bebas Neue',cursive; font-size:1.5rem; color:#FF562C;">NO PAYMENTS FOUND</h4>
+      </div>
+    </div>
+
+    <!-- ═══ ATTENDANCE TAB ═══ -->
+    <div class="tab-content" id="tab-attendance">
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input type="text" id="att-search" class="input-field sm:max-w-xs" placeholder="Search member..." oninput="debounceAttSearch()">
+        <div class="flex items-center gap-2">
+          <label class="text-text-muted text-sm whitespace-nowrap" style="font-family:'Barlow Condensed',sans-serif;">FROM:</label>
+          <input type="date" id="att-from" class="input-field sm:max-w-[180px]">
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-text-muted text-sm whitespace-nowrap" style="font-family:'Barlow Condensed',sans-serif;">TO:</label>
+          <input type="date" id="att-to" class="input-field sm:max-w-[180px]">
+        </div>
+        <button class="btn-primary btn-sm" onclick="loadAttendance()">SEARCH</button>
+        <button class="btn-outline btn-sm" onclick="exportAttendance()">📥 EXPORT CSV</button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Marked By</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-tbody"></tbody>
+        </table>
+      </div>
+      <div id="attendance-empty" class="text-center py-8 hidden">
+        <h4 style="font-family:'Bebas Neue',cursive; font-size:1.5rem; color:#FF562C;">NO ATTENDANCE RECORDS</h4>
+      </div>
+    </div>
+
+    <!-- ═══ QR SCANNER TAB ═══ -->
+    <div class="tab-content" id="tab-scanner">
+      <div class="max-w-lg mx-auto">
+        <div class="card text-center">
+          <h3 class="section-title">📷 SCAN MEMBER QR</h3>
+          <p class="text-text-muted text-sm mb-4" style="font-family:'Barlow Condensed',sans-serif;">
+            Point the camera at a member's QR code to mark attendance
+          </p>
+          <div id="qr-reader" style="width:100%;"></div>
+        </div>
+
+        <!-- Scan Result -->
+        <div class="card mt-4 hidden" id="scan-result">
+          <div class="flex items-center gap-4">
+            <div class="text-4xl" id="scan-icon">✅</div>
+            <div>
+              <div style="font-family:'Bebas Neue',cursive; font-size:1.5rem;" id="scan-name">—</div>
+              <div class="text-text-muted text-sm" style="font-family:'Barlow Condensed',sans-serif;" id="scan-time">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Scans -->
+        <div class="card mt-4">
+          <h4 style="font-family:'Bebas Neue',cursive; font-size:1.2rem; color:#FFB300; margin-bottom:0.5rem;">RECENT SCANS</h4>
+          <div id="recent-scans" class="space-y-2">
+            <p class="text-text-muted text-sm" style="font-family:'Barlow Condensed',sans-serif;">No scans yet today</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Emergency Strip -->
+  <div class="emergency-strip">
+    <span class="animate-pulse text-primary font-semibold uppercase tracking-widest">⚠ Emergency</span>
+    <a href="tel:+918122138834" class="text-secondary hover:text-white transition">📞 +91 81221 38834</a>
+    <a href="https://wa.me/918122138834" target="_blank" class="text-green-400 hover:text-white transition">WhatsApp</a>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/qr.js"></script>
+  <script>
+    // Route guard — admin only
+    const authPayload = requireAuth('admin');
+    if (!authPayload) throw new Error('Unauthorized');
+
+    document.getElementById('admin-name').textContent = authPayload.name || 'Admin';
+
+    // ═══ Tab Switching ═══
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      event.target.classList.add('active');
+
+      if (tab === 'scanner') initScanner();
+      if (tab === 'payments') loadPayments();
+      if (tab === 'attendance') loadAttendance();
+    }
+
+    // ═══ MEMBERS ═══
+    let memberPage = 1;
+    let searchTimeout;
+
+    function debounceSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => { memberPage = 1; loadMembers(); }, 300);
+    }
+
+    async function loadMembers() {
+      try {
+        const search = document.getElementById('member-search').value;
+        const status = document.getElementById('member-filter').value;
+        const plan = document.getElementById('member-plan-filter').value;
+
+        let query = `?page=${memberPage}&limit=15`;
+        if (search) query += `&search=${encodeURIComponent(search)}`;
+        if (status) query += `&status=${status}`;
+        if (plan) query += `&plan=${plan}`;
+
+        const data = await apiGet(`/admin/members${query}`);
+        renderMembers(data);
+      } catch (err) {
+        showToast('Failed to load members: ' + err.message, 'error');
+      }
+    }
+
+    function renderMembers(data) {
+      const { members, total, page, totalPages } = data;
+      const tbody = document.getElementById('members-tbody');
+      const empty = document.getElementById('members-empty');
+
+      // Update stats
+      document.getElementById('stat-total').textContent = total;
+
+      if (!members || members.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        document.getElementById('members-info').textContent = '';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = members.map(m => {
+        const statusBadge = m.membershipStatus === 'active' ? 'badge-active' :
+                            m.membershipStatus === 'expired' ? 'badge-expired' :
+                            m.membershipStatus === 'suspended' ? 'badge-suspended' : 'badge-pending';
+        const toggleText = m.membershipStatus === 'active' ? 'SUSPEND' : 'ACTIVATE';
+        const toggleClass = m.membershipStatus === 'active' ? 'text-red-400 hover:text-red-300' : 'text-green-400 hover:text-green-300';
+
+        return `<tr>
+          <td style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">${m.name}</td>
+          <td>${m.mobile}</td>
+          <td class="text-text-muted">${m.email}</td>
+          <td><span style="font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase;">${m.plan || '—'}</span></td>
+          <td><span class="${statusBadge}">${(m.membershipStatus || 'inactive').toUpperCase()}</span></td>
+          <td class="text-text-muted">${m.expiryDate ? formatDate(m.expiryDate) : '—'}</td>
+          <td>
+            <button onclick="toggleMemberStatus('${m._id}')"
+              class="${toggleClass} text-xs uppercase tracking-wider cursor-pointer bg-transparent border-0"
+              style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">
+              ${toggleText}
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('members-info').textContent = `Page ${page} of ${totalPages} (${total} members)`;
+      document.getElementById('members-prev').disabled = page <= 1;
+      document.getElementById('members-next').disabled = page >= totalPages;
+    }
+
+    function changeMemberPage(dir) {
+      memberPage += dir;
+      if (memberPage < 1) memberPage = 1;
+      loadMembers();
+    }
+
+    async function toggleMemberStatus(id) {
+      try {
+        const data = await apiPatch(`/admin/members/${id}/toggle-status`);
+        showToast(`Member ${data.membershipStatus === 'active' ? 'activated' : 'suspended'}`);
+        loadMembers();
+      } catch (err) {
+        showToast('Failed: ' + err.message, 'error');
+      }
+    }
+
+    // ═══ PAYMENTS ═══
+    async function loadPayments() {
+      try {
+        const from = document.getElementById('pay-from').value;
+        const to = document.getElementById('pay-to').value;
+        const plan = document.getElementById('pay-plan-filter').value;
+
+        let query = '?limit=50';
+        if (from) query += `&from=${from}`;
+        if (to) query += `&to=${to}`;
+        if (plan) query += `&plan=${plan}`;
+
+        const data = await apiGet(`/admin/payments${query}`);
+        renderPayments(data);
+      } catch (err) {
+        showToast('Failed to load payments: ' + err.message, 'error');
+      }
+    }
+
+    function renderPayments(data) {
+      const { payments, totalRevenue } = data;
+      const tbody = document.getElementById('payments-tbody');
+      const empty = document.getElementById('payments-empty');
+
+      document.getElementById('stat-revenue').textContent = formatCurrency(totalRevenue || 0);
+      document.getElementById('total-revenue').textContent = formatCurrency(totalRevenue || 0);
+
+      if (!payments || payments.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = payments.map(p => {
+        const statusBadge = p.status === 'success' ? 'badge-success' :
+                            p.status === 'failed' ? 'badge-failed' : 'badge-pending';
+        const memberName = p.userId?.name || 'Unknown';
+
+        return `<tr>
+          <td style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">${memberName}</td>
+          <td style="text-transform:uppercase; font-family:'Barlow Condensed',sans-serif;">${p.plan}</td>
+          <td class="text-secondary">${formatCurrency(p.amount)}</td>
+          <td class="text-text-muted">${formatDate(p.createdAt)}</td>
+          <td><span class="${statusBadge}">${p.status.toUpperCase()}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ═══ ATTENDANCE ═══
+    let attSearchTimeout;
+    function debounceAttSearch() {
+      clearTimeout(attSearchTimeout);
+      attSearchTimeout = setTimeout(loadAttendance, 300);
+    }
+
+    async function loadAttendance() {
+      try {
+        const from = document.getElementById('att-from').value;
+        const to = document.getElementById('att-to').value;
+
+        let query = '?';
+        if (from) query += `from=${from}&`;
+        if (to) query += `to=${to}&`;
+
+        // Note: attendance search by member name would need a separate endpoint
+        // For now we load all attendance in the date range
+        const data = await apiGet(`/admin/export-attendance${query}`);
+        // This returns CSV, so we use the regular attendance approach
+      } catch (err) {
+        // Fallback: just show a message
+      }
+
+      // Use the members endpoint to get attendance indirectly
+      // For simplicity, load all recent attendance
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
+        const from = document.getElementById('att-from').value || thirtyDaysAgo;
+        const to = document.getElementById('att-to').value || today;
+
+        const data = await apiGet(`/attendance/history?from=${from}&to=${to}`);
+        renderAttendance(data);
+      } catch (err) {
+        showToast('Failed to load attendance: ' + err.message, 'error');
+      }
+    }
+
+    function renderAttendance(records) {
+      const tbody = document.getElementById('attendance-tbody');
+      const empty = document.getElementById('attendance-empty');
+
+      if (!records || records.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = records.map(r => {
+        const time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
+        return `<tr>
+          <td style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">${r.userId?.name || 'Member'}</td>
+          <td>${r.date}</td>
+          <td class="text-text-muted">${time}</td>
+          <td class="text-text-muted">${r.markedBy || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function exportAttendance() {
+      try {
+        const from = document.getElementById('att-from').value;
+        const to = document.getElementById('att-to').value;
+
+        let query = '?';
+        if (from) query += `from=${from}&`;
+        if (to) query += `to=${to}&`;
+
+        const token = getToken();
+        const res = await fetch(`/api/admin/export-attendance${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error('Export failed');
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ironforge-attendance-${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        showToast('CSV exported successfully');
+      } catch (err) {
+        showToast('Export failed: ' + err.message, 'error');
+      }
+    }
+
+    // ═══ QR SCANNER ═══
+    let scannerInstance = null;
+    const recentScans = [];
+
+    function initScanner() {
+      if (scannerInstance) return;
+
+      scannerInstance = initQRScanner('qr-reader', async (decodedText) => {
+        try {
+          const data = await apiPost('/attendance/mark', { qrPayload: decodedText });
+          const result = document.getElementById('scan-result');
+          result.classList.remove('hidden');
+
+          if (data.success) {
+            document.getElementById('scan-icon').textContent = '✅';
+            document.getElementById('scan-name').textContent = data.memberName || 'Member';
+            document.getElementById('scan-time').textContent = new Date(data.timestamp).toLocaleTimeString('en-IN');
+            showToast(`${data.memberName} checked in!`);
+
+            // Add to recent scans
+            recentScans.unshift({
+              name: data.memberName,
+              time: new Date().toLocaleTimeString('en-IN'),
+              message: data.message || 'Checked in'
+            });
+            renderRecentScans();
+          }
+        } catch (err) {
+          document.getElementById('scan-result').classList.remove('hidden');
+          document.getElementById('scan-icon').textContent = '❌';
+          document.getElementById('scan-name').textContent = 'SCAN FAILED';
+          document.getElementById('scan-time').textContent = err.message;
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function renderRecentScans() {
+      const el = document.getElementById('recent-scans');
+      if (recentScans.length === 0) {
+        el.innerHTML = '<p class="text-text-muted text-sm" style="font-family:\'Barlow Condensed\',sans-serif;">No scans yet today</p>';
+        return;
+      }
+      el.innerHTML = recentScans.slice(0, 10).map(s => `
+        <div class="flex items-center justify-between py-2 border-b border-border-muted">
+          <span style="font-family:'Barlow Condensed',sans-serif; font-weight:600;">${s.name}</span>
+          <span class="text-text-muted text-sm">${s.time}</span>
+        </div>
+      `).join('');
+    }
+
+    // ═══ INITIAL LOAD ═══
+    async function initAdmin() {
+      try {
+        await loadMembers();
+
+        // Get stats
+        try {
+          const allData = await apiGet('/admin/members?limit=1000');
+          const members = allData.members || [];
+          document.getElementById('stat-total').textContent = allData.total || 0;
+          document.getElementById('stat-active').textContent = members.filter(m => m.membershipStatus === 'active').length;
+          document.getElementById('stat-expired').textContent = members.filter(m => m.membershipStatus === 'expired').length;
+        } catch (e) { /* ignore stats errors */ }
+
+        try {
+          const payData = await apiGet('/admin/payments?limit=1');
+          document.getElementById('stat-revenue').textContent = formatCurrency(payData.totalRevenue || 0);
+        } catch (e) { /* ignore */ }
+
+      } catch (err) {
+        showToast('Failed to load admin data: ' + err.message, 'error');
+      } finally {
+        document.getElementById('loading-screen').style.display = 'none';
+      }
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>

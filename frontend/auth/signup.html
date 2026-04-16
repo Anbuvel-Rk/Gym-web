@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your IRONFORGE GYM account — Choose a plan and start your fitness journey.">
+  <title>Sign Up — IRONFORGE GYM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: { extend: { colors: {
+        primary: '#FF562C', secondary: '#FFB300', surface: '#131313',
+        'surface-mid': '#1C1C1C', 'surface-high': '#252525',
+        'border-muted': '#2E2E2E', 'text-primary': '#F5F5F5', 'text-muted': '#888888'
+      }}}
+    }
+  </script>
+  <link rel="stylesheet" href="/css/ironforge.css">
+</head>
+<body class="bg-surface text-text-primary min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <div class="p-6">
+    <a href="/" class="inline-flex items-center gap-2 text-text-muted hover:text-primary transition" style="font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">
+      ← Back to Home
+    </a>
+  </div>
+
+  <!-- Signup Form -->
+  <div class="flex-1 flex items-center justify-center px-4 pb-16">
+    <div class="w-full max-w-lg">
+      <div class="text-center mb-8">
+        <div class="text-primary text-4xl mb-2">🔥</div>
+        <h1 style="font-family:'Bebas Neue',cursive; font-size:3rem; letter-spacing:0.08em;">CREATE ACCOUNT</h1>
+        <p class="text-text-muted" style="font-family:'Barlow Condensed',sans-serif;">Join the IRONFORGE community</p>
+      </div>
+
+      <form id="signup-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Full Name</label>
+          <input type="text" id="signup-name" class="input-field" placeholder="Enter your full name" required>
+        </div>
+
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Mobile Number</label>
+          <input type="tel" id="signup-mobile" class="input-field" placeholder="+91 XXXXX XXXXX" required>
+        </div>
+
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Email Address</label>
+          <input type="email" id="signup-email" class="input-field" placeholder="your@email.com" required>
+        </div>
+
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="signup-password" class="input-field" placeholder="Min 6 characters" required minlength="6">
+        </div>
+
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Confirm Password</label>
+          <input type="password" id="signup-confirm" class="input-field" placeholder="Re-enter password" required>
+        </div>
+
+        <!-- Plan Selection -->
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-3">Select Plan</label>
+          <div class="grid grid-cols-2 gap-3" id="plan-selector">
+            <label class="plan-radio card cursor-pointer hover:border-primary transition-all text-center p-4">
+              <input type="radio" name="plan" value="basic" class="hidden">
+              <div style="font-family:'Bebas Neue',cursive; font-size:1.2rem;">BASIC</div>
+              <div class="text-secondary text-lg font-bold" style="font-family:'Bebas Neue',cursive;">₹999</div>
+              <div class="text-text-muted text-xs">/month</div>
+            </label>
+            <label class="plan-radio card cursor-pointer hover:border-primary transition-all text-center p-4 border-primary">
+              <input type="radio" name="plan" value="pro" class="hidden" checked>
+              <div style="font-family:'Bebas Neue',cursive; font-size:1.2rem; color:#FF562C;">PRO</div>
+              <div class="text-secondary text-lg font-bold" style="font-family:'Bebas Neue',cursive;">₹1,799</div>
+              <div class="text-text-muted text-xs">/month</div>
+            </label>
+            <label class="plan-radio card cursor-pointer hover:border-primary transition-all text-center p-4">
+              <input type="radio" name="plan" value="elite" class="hidden">
+              <div style="font-family:'Bebas Neue',cursive; font-size:1.2rem; color:#FFB300;">ELITE</div>
+              <div class="text-secondary text-lg font-bold" style="font-family:'Bebas Neue',cursive;">₹2,999</div>
+              <div class="text-text-muted text-xs">/month</div>
+            </label>
+            <label class="plan-radio card cursor-pointer hover:border-primary transition-all text-center p-4">
+              <input type="radio" name="plan" value="annual" class="hidden">
+              <div style="font-family:'Bebas Neue',cursive; font-size:1.2rem; color:#FFB300;">ANNUAL</div>
+              <div class="text-secondary text-lg font-bold" style="font-family:'Bebas Neue',cursive;">₹9,999</div>
+              <div class="text-text-muted text-xs">/year</div>
+            </label>
+          </div>
+        </div>
+
+        <div id="signup-error" class="text-red-400 text-sm hidden" style="font-family:'Barlow Condensed',sans-serif;"></div>
+
+        <button type="submit" id="signup-btn" class="btn-primary w-full text-lg py-4 mt-2">
+          CREATE ACCOUNT
+        </button>
+      </form>
+
+      <p class="text-center mt-6 text-text-muted" style="font-family:'Barlow Condensed',sans-serif;">
+        Already a member? <a href="/auth/login.html" class="text-primary hover:text-secondary transition">Login here</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Emergency Strip -->
+  <div class="emergency-strip">
+    <span class="animate-pulse text-primary font-semibold uppercase tracking-widest">⚠ Emergency</span>
+    <a href="tel:+918122138834" class="text-secondary hover:text-white transition">📞 +91 81221 38834</a>
+    <a href="https://wa.me/918122138834" target="_blank" class="text-green-400 hover:text-white transition">WhatsApp</a>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    // Pre-select plan from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectedPlan = urlParams.get('plan');
+    if (preselectedPlan) {
+      const radio = document.querySelector(`input[name="plan"][value="${preselectedPlan}"]`);
+      if (radio) {
+        document.querySelectorAll('input[name="plan"]').forEach(r => r.checked = false);
+        radio.checked = true;
+        updatePlanUI();
+      }
+    }
+
+    // Plan radio visual updates
+    function updatePlanUI() {
+      document.querySelectorAll('.plan-radio').forEach(label => {
+        const input = label.querySelector('input');
+        if (input.checked) {
+          label.style.borderColor = '#FF562C';
+          label.style.boxShadow = '0 0 15px rgba(255,86,44,0.2)';
+        } else {
+          label.style.borderColor = '#2E2E2E';
+          label.style.boxShadow = 'none';
+        }
+      });
+    }
+
+    document.querySelectorAll('.plan-radio').forEach(label => {
+      label.addEventListener('click', () => {
+        setTimeout(updatePlanUI, 10);
+      });
+    });
+    updatePlanUI();
+
+    // Signup form handler
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('signup-error');
+      const btn = document.getElementById('signup-btn');
+      errorEl.classList.add('hidden');
+
+      const name = document.getElementById('signup-name').value.trim();
+      const mobile = document.getElementById('signup-mobile').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+      const confirm = document.getElementById('signup-confirm').value;
+      const plan = document.querySelector('input[name="plan"]:checked')?.value;
+
+      if (password !== confirm) {
+        errorEl.textContent = 'Passwords do not match';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      setButtonLoading(btn, true);
+      try {
+        const data = await apiPost('/auth/signup', { name, mobile, email, password, plan });
+        saveAuth(data.token, data.user);
+        showToast('Account created successfully!');
+        setTimeout(() => {
+          window.location.href = '/member/dashboard.html';
+        }, 500);
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Redirect if already logged in
+    if (isLoggedIn()) {
+      const user = getUser();
+      if (user?.role === 'admin') window.location.href = '/admin/dashboard.html';
+      else window.location.href = '/member/dashboard.html';
+    }
+  </script>
+</body>
+</html>

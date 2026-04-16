@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to your IRONFORGE GYM member account — Access your dashboard, QR code, and membership details.">
+  <title>Login — IRONFORGE GYM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: { extend: { colors: {
+        primary: '#FF562C', secondary: '#FFB300', surface: '#131313',
+        'surface-mid': '#1C1C1C', 'surface-high': '#252525',
+        'border-muted': '#2E2E2E', 'text-primary': '#F5F5F5', 'text-muted': '#888888'
+      }}}
+    }
+  </script>
+  <link rel="stylesheet" href="/css/ironforge.css">
+</head>
+<body class="bg-surface text-text-primary min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <div class="p-6">
+    <a href="/" class="inline-flex items-center gap-2 text-text-muted hover:text-primary transition" style="font-family:'Barlow Condensed',sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">
+      ← Back to Home
+    </a>
+  </div>
+
+  <!-- Login Form -->
+  <div class="flex-1 flex items-center justify-center px-4 pb-16">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="text-primary text-4xl mb-2">🔥</div>
+        <h1 style="font-family:'Bebas Neue',cursive; font-size:3rem; letter-spacing:0.08em;">MEMBER LOGIN</h1>
+        <p class="text-text-muted" style="font-family:'Barlow Condensed',sans-serif;">Welcome back, warrior</p>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="flex mb-8 border border-border-muted">
+        <button id="tab-member" class="flex-1 py-3 text-center uppercase tracking-wider transition login-tab active"
+          style="font-family:'Barlow Condensed',sans-serif; font-weight:600; background:#FF562C; color:white;"
+          onclick="switchTab('member')">
+          Member Login
+        </button>
+        <button id="tab-admin" class="flex-1 py-3 text-center uppercase tracking-wider transition login-tab"
+          style="font-family:'Barlow Condensed',sans-serif; font-weight:600; background:#252525; color:#888;"
+          onclick="switchTab('admin')">
+          Admin Login
+        </button>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Email Address</label>
+          <input type="email" id="login-email" class="input-field" placeholder="your@email.com" required>
+        </div>
+
+        <div>
+          <label class="block text-sm text-text-muted uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="login-password" class="input-field" placeholder="Enter your password" required>
+        </div>
+
+        <div id="login-error" class="text-red-400 text-sm hidden" style="font-family:'Barlow Condensed',sans-serif;"></div>
+
+        <button type="submit" id="login-btn" class="btn-primary w-full text-lg py-4">
+          LOGIN
+        </button>
+      </form>
+
+      <!-- Admin hint -->
+      <div id="admin-hint" class="hidden mt-4 card text-center">
+        <p class="text-text-muted text-sm" style="font-family:'Barlow Condensed',sans-serif;">
+          <span class="text-secondary">Admin Credentials:</span><br>
+          admin@ironforge.com / admin123
+        </p>
+      </div>
+
+      <p class="text-center mt-6 text-text-muted" style="font-family:'Barlow Condensed',sans-serif;">
+        New here? <a href="/auth/signup.html" class="text-primary hover:text-secondary transition">Create an account</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Emergency Strip -->
+  <div class="emergency-strip">
+    <span class="animate-pulse text-primary font-semibold uppercase tracking-widest">⚠ Emergency</span>
+    <a href="tel:+918122138834" class="text-secondary hover:text-white transition">📞 +91 81221 38834</a>
+    <a href="https://wa.me/918122138834" target="_blank" class="text-green-400 hover:text-white transition">WhatsApp</a>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    let currentTab = 'member';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const memberBtn = document.getElementById('tab-member');
+      const adminBtn = document.getElementById('tab-admin');
+      const adminHint = document.getElementById('admin-hint');
+
+      if (tab === 'admin') {
+        adminBtn.style.background = '#FF562C';
+        adminBtn.style.color = 'white';
+        memberBtn.style.background = '#252525';
+        memberBtn.style.color = '#888';
+        adminHint.classList.remove('hidden');
+      } else {
+        memberBtn.style.background = '#FF562C';
+        memberBtn.style.color = 'white';
+        adminBtn.style.background = '#252525';
+        adminBtn.style.color = '#888';
+        adminHint.classList.add('hidden');
+      }
+    }
+
+    // Login form handler
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      errorEl.classList.add('hidden');
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      setButtonLoading(btn, true);
+      try {
+        const data = await apiPost('/auth/login', { email, password });
+        saveAuth(data.token, data.user);
+        showToast('Login successful!');
+
+        setTimeout(() => {
+          if (data.user.role === 'admin') {
+            window.location.href = '/admin/dashboard.html';
+          } else {
+            window.location.href = '/member/dashboard.html';
+          }
+        }, 500);
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Redirect if already logged in
+    if (isLoggedIn()) {
+      const user = getUser();
+      if (user?.role === 'admin') window.location.href = '/admin/dashboard.html';
+      else window.location.href = '/member/dashboard.html';
+    }
+  </script>
+</body>
+</html>
