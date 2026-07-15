@@ -30,34 +30,34 @@ The platform enables members to register, purchase membership plans, access thei
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-## 🛠 Tech Stack
+## 🛠️ Tech Stack
 
-### Frontend
-- HTML5
-- Tailwind CSS
-- JavaScript
-- Three.js
+### 🎨 Frontend
+- 🌐 HTML5
+- 🎨 Tailwind CSS
+- ⚡ JavaScript
+- 🧊 Three.js
 
-### Backend
-- Node.js
-- Express.js
+### ⚙️ Backend
+- 🟢 Node.js
+- 🚀 Express.js
 
-### Database
-- MongoDB Atlas
-- Mongoose
+### 🗄️ Database
+- 🍃 MongoDB Atlas
+- 📦 Mongoose
 
-### Authentication
-- JWT
-- bcrypt
+### 🔐 Authentication
+- 🔑 JWT (JSON Web Tokens)
+- 🛡️ bcrypt
 
-### Payment Gateway
-- Razorpay
+### 💳 Payment Gateway
+- 💰 Razorpay
 
-### Tools
-- Git
-- GitHub
-- VS Code
-- Render
+### 🧰 Development Tools
+- 🐙 Git
+- 🐱 GitHub
+- 💙 VS Code
+- ☁️ Render
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
